@@ -1,0 +1,16 @@
+# 실제 개인 거래정보, 로그, 백업은 공개 저장소에 올리지 않는다.
+data/
+exports/
+backups/
+*.csv
+!examples/sample.csv
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.DS_Store
+# 사용자 지정 데이터 폴더를 쓰는 경우에도 데이터/백업 파일 보호
+*.jsonl
+.lock
+*.zip
