@@ -4,7 +4,8 @@
 - 과제: Python과 Git 심화 — 파일 입출력 기반 콘솔 가계부
 - 저장소: [kksdooly9-cell/01month-01](https://github.com/kksdooly9-cell/01month-01)
 - 개발 기술: Python 3.10 이상(표준 라이브러리만 사용), JSONL, CSV, Git/GitHub
-- 필수 기능 10개 및 선택 보너스 4개를 구현한다.
+- 필수 기능 10개 및 선택 보너스 4개를 구현하였다.
+- 최종 검증: Linux(Python 3.12), Windows 11(Python 3.14.11)에서 각각 자동 테스트 21/21 통과.
 
 ## 1. 미션 목적
 
@@ -277,9 +278,32 @@ py -m unittest discover -s tests -v
 | 10 3개 파일 영구 저장, 문서, 모듈 및 도움말 | test_01, test_02, test_17 |
 | 예외/원자적 저장/백업/반복 거래 | test_10~test_16, test_21 |
 
-- 자동 검증: 21개 테스트 성공(실행 환경의 Python 3.12, Linux). 상세 로그: [logs/test-results.txt](logs/test-results.txt)
-- CLI 직접 실행 증빙: [logs/terminal-demo.txt](logs/terminal-demo.txt)
-- Windows 로컬 환경에서는 위 명령으로 추가 확인한다. 실제 Windows에서의 실행은 이 검증 환경에서 수행하지 못하였다.
+### 7.1 최종 검증 결과 (2026-12-23)
+
+| 검증 환경 | Python | 통과 / 전체 | 실패·오류 | 실행 시간 | 판정 |
+|---|---|---:|---:|---:|---|
+| Linux 개발 환경 | 3.12 | 21 / 21 | 0 | 10.071초 | PASS |
+| Windows 11 작성자 PC (VS Code / PowerShell) | 3.14.11 | 21 / 21 | 0 | 30.426초 | PASS |
+
+작성자 PC에서 실제로 `python -m budget_app -help`와 `python -m budget_app category list`를 실행하여 12개 명령어, 기본 카테고리 10종, 세 가지 JSONL 데이터 파일과 잠금 파일의 정상 생성을 확인하였다. Windows 전체 자동 테스트 결과는 `Ran 21 tests in 30.426s`, `OK`이다. 수동 거래 등록·월별 요약 출력은 공유된 기록에 없으며, 해당 기능의 검증 근거는 자동 통합 테스트와 기존 Linux CLI 실행 증빙이다.
+
+### 7.2 검증 및 문제 해결 증빙
+
+| 파일 | 증빙 내용 |
+|---|---|
+| [logs/test-results.txt](logs/test-results.txt) | 기존 Linux 자동 테스트 21개 통과 |
+| [logs/terminal-demo.txt](logs/terminal-demo.txt) | 기존 Linux CLI 직접 실행 증빙 |
+| [logs/windows-test-results.txt](logs/windows-test-results.txt) | Windows 실제 자동 테스트 21개 전체 출력 |
+| [logs/windows-verification.md](logs/windows-verification.md) | Windows 환경 구축, Git 복제, Python 설치, 데이터 초기화, 오류 해결 과정과 검증 결과 |
+
+### 7.3 Windows 환경 문제 해결 과정
+
+- Git 복제 시 `.git: Permission denied`가 발생하였다. 미션 폴더의 소유권·수정 권한 확인 및 부여 절차를 거쳐 다시 복제하였으며, `git status`에서 main 브랜치 동기화 및 깨끗한 작업 트리를 확인하였다.
+- Python 실행 명령을 인식하지 못해 WindowsApps 실행 별칭을 확인하고 `winget install Python.Python.3.14`로 Python 3.14.11을 설치하였다. `python --version`과 `py --version` 모두 정상 출력되었다.
+- 이전 `first2` 폴더에서 발생한 `No module named budget_app` 오류는 `C:\Users\kang\01month\2-1`로 이동하여 해결하였다.
+- 소스 및 테스트는 검증된 버전을 유지하고, Windows에서 재실행한 실제 결과로 문서와 실행 증빙을 보완하였다.
+
+Windows/Linux 실행 시간은 시스템 조건이 다르므로 직접적인 성능 비교 수치로 해석하지 않는다. 실제 개인 거래 데이터는 공개 저장소에 포함하지 않는다.
 
 ## 8. Git 관리
 
