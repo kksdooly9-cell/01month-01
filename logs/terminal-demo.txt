@@ -1,0 +1,152 @@
+미션 2-1 CLI 직접 실행 증빙 (2026-12-23)
+환경: Linux / 3.12.16
+가상의 예제 데이터만 사용함. 각 명령은 동일한 임시 데이터 폴더에 실제 실행되었다.
+
+> python -m budget_app -data-dir <임시폴더>/data category list
+[실행 기록] 종료 코드 0 | 0.002초
+food
+transport
+rent
+shopping
+health
+leisure
+education
+salary
+allowance
+other
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data add
+[대화형 입력] '2026-12-09\nexpense\nfood\n1000\n커피\n간식\n'
+=== 거래 추가 ===
+날짜 YYYY-MM-DD (Enter: 2026-12-23): 타입 income(수입) / expense(지출): 등록 카테고리: food, transport, rent, shopping, health, leisure, education, salary, allowance, other
+카테고리: 금액(원, 양수 정수): 메모(선택): 태그(쉼표 구분, 선택): [실행 기록] 종료 코드 0 | 0.001초
+저장 성공! 거래 id: 8ead3f10c8ac4a4d97e2f00f9661ab56
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data import -from examples/sample.csv
+[실행 기록] 종료 코드 0 | 0.002초
+가져오기 완료: 5건
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data list -limit 3
+[실행 기록] 종료 코드 0 | 0.002초
+날짜       | 타입    | 카테고리       | 금액(원)        | 거래 ID / 메모 / 태그
+------------------------------------------------------------------------------------------------------------
+2026-12-09 | expense | food           |           1,000 | 8ead3f10c8ac4a4d97e2f00f9661ab56 / 커피 / 간식
+2026-12-07 | expense | shopping       |          32,000 | eccbe19bbf43432195fc844647b8d1cd / 생활용품 / 생활
+2026-12-05 | expense | food           |           8,000 | 0a3d8434cb754361b5a34981e62b90d1 / 저녁 / 식사
+조회 건수: 3건
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data search -category food -q 점심 -tag 식사
+[실행 기록] 종료 코드 0 | 0.006초
+날짜       | 타입    | 카테고리       | 금액(원)        | 거래 ID / 메모 / 태그
+------------------------------------------------------------------------------------------------------------
+2026-12-03 | expense | food           |          12,000 | c15e4de818194601910ece72d816ea8e / 점심 / 식사, 외식
+조회 건수: 1건
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data update -id 8ead3f10c8ac4a4d97e2f00f9661ab56 -amount 2000
+[실행 기록] 종료 코드 0 | 0.002초
+수정 성공! 거래 id: 8ead3f10c8ac4a4d97e2f00f9661ab56
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data delete -id 8ead3f10c8ac4a4d97e2f00f9661ab56
+[실행 기록] 종료 코드 0 | 0.002초
+삭제 성공! 거래 id: 8ead3f10c8ac4a4d97e2f00f9661ab56
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data delete -id 8ead3f10c8ac4a4d97e2f00f9661ab56
+오류: 없는 거래 id: 8ead3f10c8ac4a4d97e2f00f9661ab56. list로 id를 확인한다.
+해결: 입력값/파일 경로/권한을 확인하고 -help를 참조한다.
+[실행 기록] 종료 코드 1 | 0.001초
+[exit code: 1]
+
+> python -m budget_app -data-dir <임시폴더>/data category add -name 문화
+[실행 기록] 종료 코드 0 | 0.001초
+카테고리 추가 성공: 문화
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data category remove -name food
+오류: 사용 중인 카테고리: 거래를 다른 카테고리로 수정하거나 삭제한 후 다시 시도한다.
+해결: 입력값/파일 경로/권한을 확인하고 -help를 참조한다.
+[실행 기록] 종료 코드 1 | 0.001초
+[exit code: 1]
+
+> python -m budget_app -data-dir <임시폴더>/data category remove -name 문화
+[실행 기록] 종료 코드 0 | 0.003초
+카테고리 삭제 성공: 문화
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data budget set -month 2026-12 -amount 50000
+[실행 기록] 종료 코드 0 | 0.001초
+예산 저장 성공: 2026-12 | 50,000원
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data budget list
+[실행 기록] 종료 코드 0 | 0.001초
+2026-12 | 50,000원
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data summary -month 2026-12 -top 3
+[실행 기록] 종료 코드 0 | 0.001초
+=== 2026-12 월별 요약 ===
+총수입: 300,000원
+총지출: 67,000원
+잔액: 233,000원
+카테고리별 지출 TOP 3
+  shopping: 32,000원
+  food: 20,000원
+  transport: 15,000원
+예산: 50,000원 | 사용률: 134.00%
+경고: 예산 초과!
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data export -out <임시폴더>/export.csv -month 2026-12
+[실행 기록] 종료 코드 0 | 0.001초
+내보내기 완료: 5건 | <임시폴더>/export.csv
+[exit code: 0]
+
+생성 CSV 내용:
+date,type,category,amount,memo,tags
+2026-12-07,expense,shopping,32000,생활용품,생활
+2026-12-05,expense,food,8000,저녁,식사
+2026-12-04,expense,transport,15000,교통카드 충전,교통
+2026-12-03,expense,food,12000,점심,"식사,외식"
+2026-12-01,income,allowance,300000,월 용돈,정기
+
+
+> python -m budget_app -data-dir <임시폴더>/data backup
+[실행 기록] 종료 코드 0 | 0.002초
+백업 완료: <임시폴더>/data/backups/ledger-20261223-210549-327292.zip
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data recurring add -day 31 -type expense -category rent -amount 50000
+[실행 기록] 종료 코드 0 | 0.001초
+반복 규칙 등록 성공: 6883ebd796db431fb9a6725572cf7284
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data recurring generate -month 2027-02
+[실행 기록] 종료 코드 0 | 0.007초
+반복 생성 완료: 1건
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data recurring generate -month 2027-02
+[실행 기록] 종료 코드 0 | 0.007초
+반복 생성 완료: 0건
+[exit code: 0]
+
+> python -m budget_app -data-dir <임시폴더>/data list -limit 1
+[실행 기록] 종료 코드 0 | 0.002초
+날짜       | 타입    | 카테고리       | 금액(원)        | 거래 ID / 메모 / 태그
+------------------------------------------------------------------------------------------------------------
+2027-02-28 | expense | rent           |          50,000 | 621872d6430b539aaaf1586ea426c77e /  / 
+조회 건수: 1건
+[exit code: 0]
+
+파일 생성 확인:
+  transactions.jsonl: 1286 bytes
+  recurring.jsonl: 134 bytes
+  budgets.jsonl: 38 bytes
+  categories.jsonl: 197 bytes

@@ -1,0 +1,26 @@
+test_01_initialization_and_alternate_data_dir (test_ledger.LedgerTests.test_01_initialization_and_alternate_data_dir) ... ok
+test_02_add_then_persist_across_processes (test_ledger.LedgerTests.test_02_add_then_persist_across_processes) ... ok
+test_03_list_latest_order_and_limit (test_ledger.LedgerTests.test_03_list_latest_order_and_limit) ... ok
+test_04_search_all_filters_and_empty (test_ledger.LedgerTests.test_04_search_all_filters_and_empty) ... ok
+test_05_monthly_summary_and_budget_over (test_ledger.LedgerTests.test_05_monthly_summary_and_budget_over) ... ok
+test_06_category_management_used_and_duplicate (test_ledger.LedgerTests.test_06_category_management_used_and_duplicate) ... ok
+test_07_update_moved_order_and_optional_clear (test_ledger.LedgerTests.test_07_update_moved_order_and_optional_clear) ... ok
+test_08_delete_and_missing_ids (test_ledger.LedgerTests.test_08_delete_and_missing_ids) ... ok
+test_09_csv_roundtrip_month_and_date_range (test_ledger.LedgerTests.test_09_csv_roundtrip_month_and_date_range) ... ok
+test_10_invalid_add_inputs_preserve_data (test_ledger.LedgerTests.test_10_invalid_add_inputs_preserve_data) ... ok
+test_11_import_bad_row_rolls_back_all (test_ledger.LedgerTests.test_11_import_bad_row_rolls_back_all) ... ok
+test_12_invalid_options_no_export_file (test_ledger.LedgerTests.test_12_invalid_options_no_export_file) ... ok
+test_13_atomic_write_failure_keeps_original (test_ledger.LedgerTests.test_13_atomic_write_failure_keeps_original) ... ok
+test_14_corrupt_storage_is_not_overwritten (test_ledger.LedgerTests.test_14_corrupt_storage_is_not_overwritten) ... ok
+test_15_backup_zip_exact_content (test_ledger.LedgerTests.test_15_backup_zip_exact_content) ... ok
+test_16_recurring_short_month_and_idempotence (test_ledger.LedgerTests.test_16_recurring_short_month_and_idempotence) ... ok
+test_17_help_all_commands_and_double_dash_alias (test_ledger.LedgerTests.test_17_help_all_commands_and_double_dash_alias) ... ok
+test_18_streaming_reads_only_needed_rows (test_ledger.LedgerTests.test_18_streaming_reads_only_needed_rows) ... ok
+test_19_empty_category_policy_and_registration (test_ledger.LedgerTests.test_19_empty_category_policy_and_registration) ... ok
+test_20_export_prevents_overwrite (test_ledger.LedgerTests.test_20_export_prevents_overwrite) ... ok
+test_21_update_validation_is_atomic (test_ledger.LedgerTests.test_21_update_validation_is_atomic) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 10.071s
+
+OK
