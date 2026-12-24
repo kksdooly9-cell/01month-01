@@ -17,6 +17,8 @@ from .models import (Budget, LedgerError, Transaction, category_name,
 from .storage import (BudgetStore, CategoryStore, JsonlStore,
                       TransactionRepository, atomic_text)
 
+# CSV는 외부 교환용 6열 스키마이며 원본 복원 형식이 아니다.
+# JSONL의 id/created_at은 제외하고, tags 배열을 쉼표 구분 문자열로 변환한다.
 CSV_FIELDS = ["date", "type", "category", "amount", "memo", "tags"]
 CSV_REQUIRED = set(CSV_FIELDS[:4])
 
@@ -136,6 +138,7 @@ class LedgerService:
         self.categories.save_names(n for n in self.categories.names() if n != name)
 
     def import_csv(self, source: Path) -> int:
+        """CSV 문자열을 검증해 JSONL의 정수·배열로 변환하고 새 거래 ID를 발급한다."""
         # 모든 행을 먼저 검증한다. 한 행이라도 틀리면 기존 거래는 전혀 변경하지 않는다.
         registered = set(self.categories.names())
         pending: list[Transaction] = []
@@ -164,6 +167,7 @@ class LedgerService:
 
     def export_csv(self, target: Path, *, month: str | None,
                    start: str | None, end: str | None) -> int:
+        """외부 표 형식으로 내보낸다. 원본 ID·생성 시각을 보존하려면 backup을 사용한다."""
         if month is None and (start is None or end is None):
             raise LedgerError("export는 -month 또는 -from과 -to를 모두 지정한다.")
         if month is not None and (start is not None or end is not None):

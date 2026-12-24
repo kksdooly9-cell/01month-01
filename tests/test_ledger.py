@@ -248,5 +248,43 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), original)
 
 
+    def test_22_jsonl_csv_format_tradeoffs(self):
+        memo = '점심, "간식"'
+        original_id = self.add(memo=memo, tags="식사,외식")
+        path = self.data / "transactions.jsonl"
+        original_bytes = path.read_bytes()
+        internal = json.loads(original_bytes.decode("utf-8"))
+        self.assertIs(type(internal["amount"]), int)
+        self.assertEqual(internal["tags"], ["식사", "외식"])
+        self.assertEqual(internal["id"], original_id)
+        self.assertTrue(internal["created_at"])
+
+        target = self.base / "format.csv"
+        self.cli("export", "-out", str(target), "-month", "2026-12")
+        with target.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            self.assertEqual(reader.fieldnames, ["date", "type", "category", "amount", "memo", "tags"])
+            exported, = list(reader)
+        self.assertEqual(exported["amount"], "12000")
+        self.assertEqual(exported["tags"], "식사,외식")
+        self.assertEqual(exported["memo"], memo)
+        self.assertNotIn("id", exported)
+        self.assertNotIn("created_at", exported)
+        self.assertEqual(path.read_bytes(), original_bytes)
+
+        self.assertIn("1건", self.cli("import", "-from", str(target)))
+        entries = list(LedgerService(self.data).transactions.iter_transactions())
+        self.assertEqual(len(entries), 2)
+        original = next(tx for tx in entries if tx.id == original_id)
+        imported = next(tx for tx in entries if tx.id != original_id)
+        self.assertEqual(original.to_dict(), internal)
+        self.assertEqual(imported.amount, 12000)
+        self.assertEqual(imported.memo, memo)
+        self.assertEqual(imported.tags, ["식사", "외식"])
+        self.assertTrue(imported.created_at)
+        self.assertIn("JSONL", self.cli("-help"))
+        self.assertIn("신규 거래", self.cli("import", "-help"))
+        self.assertIn("backup", self.cli("export", "-help"))
+
 if __name__ == "__main__":
     unittest.main()

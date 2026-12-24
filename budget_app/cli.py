@@ -25,7 +25,9 @@ def option(parser: argparse.ArgumentParser, key: str, **kwargs: Any) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = LedgerParser(prog="python -m budget_app", description="나만의 용돈기입장")
+    parser = LedgerParser(prog="python -m budget_app", description="나만의 용돈기입장",
+                          epilog="내부 원본: JSONL(정수·태그 배열·거래 ID·생성 시각 보존). "
+                                 "외부 교환: CSV(Excel 등 표 데이터 호환). 원본 백업은 backup 사용.")
     option(parser, "data-dir", default="./data", type=Path, help="데이터 폴더 (명령 앞에 지정)")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=LedgerParser)
     sub.add_parser("add", help="거래 대화형 등록")
@@ -44,9 +46,13 @@ def build_parser() -> argparse.ArgumentParser:
         option(update, key)
     delete = sub.add_parser("delete", help="거래 삭제")
     option(delete, "id", required=True)
-    imp = sub.add_parser("import", help="CSV 가져오기")
+    imp = sub.add_parser("import", help="CSV 가져오기",
+                         description="CSV 6열 교환 형식을 읽어 JSONL 신규 거래로 저장한다. "
+                                     "새 ID와 생성 시각을 발급하며 원본 백업 복원은 아니다.")
     option(imp, "from", required=True, dest="source", type=Path)
-    exp = sub.add_parser("export", help="CSV 내보내기")
+    exp = sub.add_parser("export", help="CSV 내보내기",
+                         description="JSONL 거래를 Excel 등에서 활용할 CSV 6열로 내보낸다. "
+                                     "ID와 생성 시각은 제외한다. 원본 보존에는 backup을 사용한다.")
     option(exp, "out", required=True, type=Path)
     option(exp, "month")
     option(exp, "from", dest="start")

@@ -1,4 +1,9 @@
-"""JSONL 저장소: 줄 단위 읽기, 원자적 파일 교체, 단일 실행 잠금."""
+"""JSONL 내부 원본 저장소: 줄 단위 읽기, 원자적 파일 교체, 단일 실행 잠금.
+
+JSON 타입(정수, 배열 등)과 거래 메타데이터를 보존한다. 단순한 CSV보다
+필드 이름 반복으로 용량이 커질 수 있으며 수정·삭제 시 전체 파일을 재기록한다.
+CSV 교환은 service.py에서 담당한다.
+"""
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import asdict
