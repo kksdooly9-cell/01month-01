@@ -21,6 +21,7 @@ def command_guard(func: Callable[P, int]) -> Callable[P, int]:
             code = 130
             print("\n취소: 사용자가 명령을 중단했다.", file=sys.stderr)
         except EOFError:
+            code = 2  # EOFError에 해당하는 특정 종료 코드 부여
             print("오류: 입력이 중단되었다. 명령을 다시 실행한다.", file=sys.stderr)
         except (LedgerError, OSError, ValueError, csv.Error, KeyError, TypeError) as exc:
             print(f"오류: {exc}\n해결: 입력값/파일 경로/권한을 확인하고 -help를 참조한다.", file=sys.stderr)
