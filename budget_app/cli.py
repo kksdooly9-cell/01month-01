@@ -3,11 +3,11 @@ import argparse
 from datetime import date
 from itertools import islice
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 from .decorators import command_guard
 from .formatters import print_transactions
-from .models import LedgerError, positive_int
+from .models import LedgerError, category_name, parse_tags, positive_int, valid_date, valid_type
 from .service import LedgerService
 from .storage import exclusive_access
 
@@ -86,19 +86,52 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+T = TypeVar("T")
+
+
+def ask_validated(prompt: str, validate: Callable[[str], T]) -> T:
+    """입력 오류가 있으면 해당 항목만 다시 입력한다."""
+    while True:
+        value = input(prompt)
+        try:
+            return validate(value)
+        except LedgerError as exc:
+            print(f"입력 오류: {exc} 다시 입력한다.")
+
+
+def interactive_type(value: str) -> str:
+    """대화형 선택값을 기존 저장 형식인 income/expense로 변환한다."""
+    aliases = {
+        "1": "income", "수입": "income", "income(수입)": "income",
+        "2": "expense", "지출": "expense", "expense(지출)": "expense",
+    }
+    value = value.strip().lower()
+    return valid_type(aliases.get(value, value))
+
+
 def ask_add(service: LedgerService) -> None:
     categories = service.categories.names()
     if not categories:
         raise LedgerError("등록된 카테고리가 없다. category add로 먼저 등록한다.")
+
+    def registered_category(value: str) -> str:
+        name = category_name(value)
+        if name not in categories:
+            raise LedgerError(f"미등록 카테고리: {name}. 위 목록에서 선택한다.")
+        return name
+
     print("=== 거래 추가 ===")
     today = date.today().isoformat()
-    day = input(f"날짜 YYYY-MM-DD (Enter: {today}): ").strip() or today
-    tx_type = input("타입 income(수입) / expense(지출): ").strip()
+    day = ask_validated(f"날짜 YYYY-MM-DD (Enter: {today}): ",
+                        lambda value: valid_date(value.strip() or today))
+    tx_type = ask_validated("타입 [1=수입(income), 2=지출(expense)]: ", interactive_type)
     print("등록 카테고리: " + ", ".join(categories))
-    category = input("카테고리: ").strip()
-    amount = input("금액(원, 양수 정수): ").strip()
+    category = ask_validated("카테고리: ", registered_category)
+    amount = ask_validated("금액(원, 양수 정수): ", positive_int)
     memo = input("메모(선택): ")
-    tags = input("태그(쉼표 구분, 선택): ")
+    tags = ask_validated("태그(쉼표 구분, 선택): ", parse_tags)
+    # 모든 항목의 입력이 완료된 후에만 저장한다.
+    # 서비스와 모델의 최종 검증도 유지한다.
     tx = service.add(date=day, type=tx_type, category=category, amount=amount, memo=memo, tags=tags)
     print(f"저장 성공! 거래 id: {tx.id}")
 

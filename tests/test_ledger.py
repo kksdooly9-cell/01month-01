@@ -134,17 +134,20 @@ class LedgerTests(unittest.TestCase):
     def test_10_invalid_add_inputs_preserve_data(self):
         self.add()
         original = (self.data / "transactions.jsonl").read_bytes()
-        for day, kind, cat, amount in [
-            ("2026-02-30", "expense", "food", "1"),
-            ("2026-2-03", "expense", "food", "1"),
-            ("2026-12-01", "wrong", "food", "1"),
-            ("2026-12-01", "expense", "unknown", "1"),
-            ("2026-12-01", "expense", "food", "-1"),
-            ("2026-12-01", "expense", "food", "0"),
-            ("2026-12-01", "expense", "food", "1.5"),
+        # 잘못된 항목에서 입력이 끝나면(EOF) 저장하지 않는다.
+        for inputs in [
+            ["2026-02-30"],
+            ["2026-2-03"],
+            ["2026-12-01", "wrong"],
+            ["2026-12-01", "expense", "unknown"],
+            ["2026-12-01", "expense", "food", "-1"],
+            ["2026-12-01", "expense", "food", "0"],
+            ["2026-12-01", "expense", "food", "1.5"],
         ]:
-            with self.subTest(day=day, kind=kind, cat=cat, amount=amount):
-                self.cli("add", stdin="\n".join([day, kind, cat, amount, "", ""]) + "\n", ok=False)
+            with self.subTest(inputs=inputs):
+                text = self.cli("add", stdin="\n".join(inputs) + "\n", ok=False)
+                self.assertIn("입력 오류:", text)
+                self.assertIn("종료 코드 2", text)
                 self.assertEqual((self.data / "transactions.jsonl").read_bytes(), original)
 
     def test_11_import_bad_row_rolls_back_all(self):
@@ -285,6 +288,56 @@ class LedgerTests(unittest.TestCase):
         self.assertIn("JSONL", self.cli("-help"))
         self.assertIn("신규 거래", self.cli("import", "-help"))
         self.assertIn("backup", self.cli("export", "-help"))
+
+    def test_23_add_retries_only_invalid_field(self):
+        text = self.cli("add", stdin="\n".join([
+            "2026-02-30", "2026-2-03", "2026-12-29",
+            "wrong", "3", "2", "", "unknown", "food",
+            "0", "-1", "1.5", "12000", "점심", "점심,외식,점심",
+        ]) + "\n")
+        self.assertEqual(text.count("입력 오류:"), 9)
+        self.assertEqual(text.count("날짜 YYYY-MM-DD"), 3)
+        self.assertEqual(text.count("타입 ["), 3)
+        self.assertEqual(text.count("카테고리: ") - text.count("등록 카테고리: "), 3)
+        self.assertEqual(text.count("금액(원, 양수 정수): "), 4)
+        self.assertEqual(text.count("메모(선택): "), 1)
+        self.assertEqual(text.count("태그(쉼표 구분, 선택): "), 1)
+        tx, = LedgerService(self.data).transactions.iter_transactions()
+        self.assertEqual((tx.date, tx.type, tx.category, tx.amount, tx.memo, tx.tags),
+                         ("2026-12-29", "expense", "food", 12000, "점심", ["점심", "외식"]))
+
+    def test_24_add_type_shortcuts_and_legacy_inputs(self):
+        for value, expected in [
+            ("1", "income"), ("2", "expense"),
+            ("income", "income"), ("expense", "expense"),
+            ("income(수입)", "income"), ("expense(지출)", "expense"),
+            ("수입", "income"), ("지출", "expense"),
+            (" EXPENSE ", "expense"),
+        ]:
+            with self.subTest(value=value):
+                tx_id = self.add(kind=value, memo="", tags="")
+                tx = LedgerService(self.data).transactions.find(tx_id)
+                self.assertEqual((tx.type, tx.memo, tx.tags), (expected, "", []))
+
+    def test_25_add_cancel_during_retry_and_optional_fields(self):
+        self.add()
+        path = self.data / "transactions.jsonl"
+        original = path.read_bytes()
+        for stdin in [
+            "2026-12-29\nwrong\n",
+            "2026-12-29\n2\nfood\n12000\n",
+            "2026-12-29\n2\nfood\n12000\n점심\n",
+        ]:
+            with self.subTest(stdin=stdin):
+                text = self.cli("add", stdin=stdin, ok=False)
+                self.assertIn("종료 코드 2", text)
+                self.assertEqual(path.read_bytes(), original)
+        # Ctrl+C도 기존 명령 데코레이터가 처리하고 저장하지 않는다.
+        from budget_app.cli import main
+        with patch("builtins.input", side_effect=["2026-12-29", "wrong", KeyboardInterrupt]):
+            self.assertEqual(main(["-data-dir", str(self.data), "add"]), 130)
+        self.assertEqual(path.read_bytes(), original)
+
 
 if __name__ == "__main__":
     unittest.main()
