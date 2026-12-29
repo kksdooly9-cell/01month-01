@@ -31,3 +31,49 @@ test_21_update_validation_is_atomic (test_ledger.LedgerTests.test_21_update_vali
 Ran 21 tests in 30.426s
 
 OK
+
+
+======================================================================
+추가 검증일: 2026-12-29 (KST)
+환경: Windows 작성자 PC / PowerShell (이번 실행의 Python 버전 별도 미출력)
+출처: 작성자가 공유한 실제 로컬 PowerShell 출력
+검증 대상: 대화형 입력 개선 패치 적용 소스 (이후 커밋 087bdca)
+명령: python -m unittest discover -s tests -v
+
+test_01_initialization_and_alternate_data_dir (test_ledger.LedgerTests.test_01_initialization_and_alternate_data_dir) ... ok
+test_02_add_then_persist_across_processes (test_ledger.LedgerTests.test_02_add_then_persist_across_processes) ... ok
+test_03_list_latest_order_and_limit (test_ledger.LedgerTests.test_03_list_latest_order_and_limit) ... ok
+test_04_search_all_filters_and_empty (test_ledger.LedgerTests.test_04_search_all_filters_and_empty) ... ok
+test_05_monthly_summary_and_budget_over (test_ledger.LedgerTests.test_05_monthly_summary_and_budget_over) ... ok
+test_06_category_management_used_and_duplicate (test_ledger.LedgerTests.test_06_category_management_used_and_duplicate) ... ok
+test_07_update_moved_order_and_optional_clear (test_ledger.LedgerTests.test_07_update_moved_order_and_optional_clear) ... ok
+test_08_delete_and_missing_ids (test_ledger.LedgerTests.test_08_delete_and_missing_ids) ... ok
+test_09_csv_roundtrip_month_and_date_range (test_ledger.LedgerTests.test_09_csv_roundtrip_month_and_date_range) ... ok
+test_10_invalid_add_inputs_preserve_data (test_ledger.LedgerTests.test_10_invalid_add_inputs_preserve_data) ... ok
+test_11_import_bad_row_rolls_back_all (test_ledger.LedgerTests.test_11_import_bad_row_rolls_back_all) ... ok
+test_12_invalid_options_no_export_file (test_ledger.LedgerTests.test_12_invalid_options_no_export_file) ... ok
+test_13_atomic_write_failure_keeps_original (test_ledger.LedgerTests.test_13_atomic_write_failure_keeps_original) ... ok
+test_14_corrupt_storage_is_not_overwritten (test_ledger.LedgerTests.test_14_corrupt_storage_is_not_overwritten) ... ok
+test_15_backup_zip_exact_content (test_ledger.LedgerTests.test_15_backup_zip_exact_content) ... ok
+test_16_recurring_short_month_and_idempotence (test_ledger.LedgerTests.test_16_recurring_short_month_and_idempotence) ... ok
+test_17_help_all_commands_and_double_dash_alias (test_ledger.LedgerTests.test_17_help_all_commands_and_double_dash_alias) ... ok
+test_18_streaming_reads_only_needed_rows (test_ledger.LedgerTests.test_18_streaming_reads_only_needed_rows) ... ok
+test_19_empty_category_policy_and_registration (test_ledger.LedgerTests.test_19_empty_category_policy_and_registration) ... ok
+test_20_export_prevents_overwrite (test_ledger.LedgerTests.test_20_export_prevents_overwrite) ... ok
+test_21_update_validation_is_atomic (test_ledger.LedgerTests.test_21_update_validation_is_atomic) ... ok
+test_22_jsonl_csv_format_tradeoffs (test_ledger.LedgerTests.test_22_jsonl_csv_format_tradeoffs) ... ok
+test_23_add_retries_only_invalid_field (test_ledger.LedgerTests.test_23_add_retries_only_invalid_field) ... ok
+test_24_add_type_shortcuts_and_legacy_inputs (test_ledger.LedgerTests.test_24_add_type_shortcuts_and_legacy_inputs) ... ok
+test_25_add_cancel_during_retry_and_optional_fields (test_ledger.LedgerTests.test_25_add_cancel_during_retry_and_optional_fields) ... === 거래 추가 ===
+입력 오류: 거래 타입은 income(수입) 또는 expense(지출)이어야 한다. 다시 입력한다.
+
+취소: 사용자가 명령을 중단했다.
+[실행 기록] 종료 코드 130 | 0.002초
+ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 25.919s
+
+OK
+
+판정: 25/25 통과, 실패 0건, 오류 0건. test_25의 종료 코드 130은 의도적인 취소 검증이며 테스트 자체는 성공하였다.
