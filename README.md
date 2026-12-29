@@ -5,7 +5,7 @@
 - 저장소: [kksdooly9-cell/01month-01](https://github.com/kksdooly9-cell/01month-01)
 - 개발 기술: Python 3.10 이상(표준 라이브러리만 사용), JSONL, CSV, Git/GitHub
 - 필수 기능 10개 및 선택 보너스 4개를 구현하였다.
-- 검증: 2026-12-23 Linux/Windows 자동 테스트 21/21 통과; 2026-12-24 평가 항목 #14 보완 후 Linux(Python 3.12.16) 자동 테스트 22/22 통과; 2026-12-29 대화형 입력 개선 후 Linux(Python 3.12.16) 자동 테스트 25/25 통과.
+- 검증: 2026-12-23 Linux/Windows 자동 테스트 21/21 통과; 2026-12-24 평가 항목 #14 보완 후 Linux(Python 3.12.16) 자동 테스트 22/22 통과; 2026-12-29 대화형 입력 개선 후 Linux(Python 3.12.16) 및 Windows 작성자 PC 자동 테스트 각각 25/25 통과.
 
 ## 1. 미션 목적
 
@@ -354,8 +354,8 @@ py -m unittest discover -s tests -v
 |---|---|
 | [logs/test-results.txt](logs/test-results.txt) | 기존 Linux 자동 테스트 21개 통과 |
 | [logs/terminal-demo.txt](logs/terminal-demo.txt) | 기존 Linux CLI 직접 실행 증빙 |
-| [logs/windows-test-results.txt](logs/windows-test-results.txt) | Windows 실제 자동 테스트 21개 전체 출력 |
-| [logs/windows-verification.md](logs/windows-verification.md) | Windows 환경 구축, Git 복제, Python 설치, 데이터 초기화, 오류 해결 과정과 검증 결과 |
+| [logs/windows-test-results.txt](logs/windows-test-results.txt) | Windows 실제 자동 테스트 21개(12-23) 및 25개(12-29) 전체 출력 |
+| [logs/windows-verification.md](logs/windows-verification.md) | Windows 환경 구축, Git 복제, Python 설치, 데이터 초기화, 오류 해결 및 12-29 패치·수동 입력·자동 테스트 검증 결과 |
 
 ### 7.3 Windows 환경 문제 해결 과정
 
@@ -373,11 +373,22 @@ Windows/Linux 실행 시간은 시스템 조건이 다르므로 직접적인 성
 | Linux / Python 3.12.16 | `python -m unittest discover -s tests -v` | 22/22 통과, 14.204초, OK |
 | Linux / Python 3.12.16 | `-help`, `import -help`, `export -help` | JSONL과 CSV의 역할 및 원본 백업 안내 정상 출력 |
 
-기존 21개 테스트에 JSONL·CSV 포맷 차이와 변환을 입증하는 테스트 1개를 추가하였다. 저장 스키마와 기존 명령 동작은 유지하였다. 보완 버전의 Windows 재검증은 작성자 PC에서 `py -m unittest discover -s tests -v`로 수행한다.
+기존 21개 테스트에 JSONL·CSV 포맷 차이와 변환을 입증하는 테스트 1개를 추가하였다. 저장 스키마와 기존 명령 동작은 유지하였다. 해당 시점의 Windows 22개 테스트 별도 실행 기록은 없으며, 12-29 최종 개선 버전에서 기존 테스트를 포함한 25개 전체를 Windows에서 재검증하였다(7.5절).
 
 ### 7.5 대화형 거래 입력 개선 검증 (2026-12-29)
 
-Linux / Python 3.12.16에서 `python -m unittest discover -s tests -v` 실행 결과 25/25 통과(12.761초, OK). 기존 테스트와 함께 잘못된 날짜·타입·카테고리·금액의 재입력, 숫자/기존 타입 호환, 입력 중 취소 시 원본 보존, 실제 JSONL 저장을 검증하였다. Windows는 작성자 PC에서 동일 명령으로 재검증한다.
+동일 개선 버전에서 `python -m unittest discover -s tests -v`를 실행한 결과는 다음과 같다.
+
+| 검증 환경 | 통과 / 전체 | 실패·오류 | 실행 시간 | 판정 |
+|---|---:|---:|---:|---|
+| Linux / Python 3.12.16 | 25 / 25 | 0 | 12.761초 | PASS |
+| Windows 작성자 PC / PowerShell | 25 / 25 | 0 | 25.919초 | PASS |
+
+기존 테스트와 함께 잘못된 날짜·타입·카테고리·금액의 재입력, 숫자/기존 타입 호환, 입력 중 취소 시 원본 보존, 실제 JSONL 저장을 검증하였다. Windows에서 test_23~test_25를 포함한 25개 테스트 모두 `ok`, 최종 `OK`를 확인하였다. test_25의 종료 코드 130은 의도적인 Ctrl+C 취소 검증이며 실패가 아니다. 이번 실행에서 Python 버전은 별도로 출력하지 않았다.
+
+작성자 PC에서 `python -m budget_app -data-dir "$env:TEMP\budget-validation-test" add`를 실행하여 실제 대화형 입력을 확인하였다. 존재하지 않는 날짜(2026-13-40)를 입력하자 즉시 오류를 표시하고 날짜만 다시 입력하도록 안내하였다. 정상 날짜(2026-12-29), 타입 2(지출), 카테고리 food, 금액 5,000원, 메모 커피, 태그 외식·커피를 입력하여 저장 성공 및 거래 ID 생성, 종료 코드 0을 확인하였다. 실행 기록의 93.048초는 사용자 입력 시간을 포함한다. 잘못된 타입·카테고리·금액에 대한 별도 수동 실행 기록은 없으며 자동 테스트로 검증하였다.
+
+검증은 개인 거래 데이터와 분리한 임시 데이터 폴더에서 수행하였다. 상세 실제 출력은 [Windows 자동 테스트 기록](logs/windows-test-results.txt)과 [Windows 실행 검증 기록](logs/windows-verification.md)을 참조한다. 개선 소스의 커밋은 `087bdca`이며 문서 보완 전 작성자 PC에서 해당 커밋과 원격 추적 브랜치가 일치하고 작업 트리가 깨끗함을 확인하였다.
 
 ## 8. Git 관리
 
