@@ -147,3 +147,81 @@ OK
 ## 8. 최종 판정
 
 필수 기능 10개 및 보너스 기능 4개를 구현하였으며, Linux와 Windows 각각 동일한 21개 자동 테스트 전부가 정상 통과하였다. Windows에서는 Python 실행·도움말·카테고리 및 데이터 파일 초기화도 실제 사용자 터미널에서 확인하였다. 개발 완료 후 검증 증빙을 문서로 남겨 재현 가능성과 평가 대응력을 높였다.
+
+
+## 9. 대화형 거래 입력 개선 후 Windows 재검증 (2026-12-29, KST)
+
+작성자가 제공한 실제 PowerShell 출력에 근거하여 기존 12-23 검증 기록에 추가한다. 이번 검증의 Python 버전은 별도로 출력하지 않았다.
+
+### 9.1 패치 적용 확인
+
+다운로드 경로에서 패치 파일을 찾지 못하였으나, 미션 폴더에 파일을 복사한 뒤 상대 경로를 사용하여 해결하였다. `git apply --check .\mission2-1-input-validation.patch` 및 `git apply .\mission2-1-input-validation.patch`를 오류 없이 실행하였다. `git diff --stat`에서 README.md, budget_app/cli.py, tests/test_ledger.py 3개 파일 변경(130줄 추가, 20줄 삭제)을 확인하였다.
+
+### 9.2 실제 거래 입력 및 저장 검증
+
+개인 거래 데이터와 분리된 임시 폴더에서 실행하였다. 아래는 작성자가 공유한 실제 출력이며 공개 문서에서 거래 ID만 생략하였다.
+
+```text
+PS C:\Users\kang\01month\2-1> python -m budget_app -data-dir "$env:TEMP\budget-validation-test" add
+=== 거래 추가 ===
+날짜 YYYY-MM-DD (Enter: 2026-12-29): 2026-13-40
+입력 오류: 달력에 존재하는 날짜를 입력한다. 다시 입력한다.
+날짜 YYYY-MM-DD (Enter: 2026-12-29): 2026-12-29
+타입 [1=수입(income), 2=지출(expense)]: 2
+등록 카테고리: food, transport, rent, shopping, health, leisure, education, salary, allowance, other
+카테고리:  food
+금액(원, 양수 정수): 5000
+메모(선택): 커피
+태그(쉼표 구분, 선택): 외식,커피
+저장 성공! 거래 id: [생략]
+[실행 기록] 종료 코드 0 | 93.048초
+```
+
+| 검증 항목 | 실제 확인 결과 | 판정 |
+|---|---|---|
+| 잘못된 날짜 | 2026-13-40 즉시 오류 표시, 날짜만 재입력 | PASS |
+| 숫자 타입 | 2(지출)로 선택 후 다음 항목 진행 | PASS |
+| 정상 거래 | food, 5,000원, 커피, 외식·커피 태그 | PASS |
+| 저장 및 종료 | 거래 ID 생성, 저장 성공, 종료 코드 0 | PASS |
+
+93.048초는 대화형 입력 시간을 포함한 전체 실행 시간이다. 별도의 list 실행 결과 및 잘못된 타입·카테고리·금액의 수동 실행 결과는 제공되지 않았으므로 수동 검증 완료로 기록하지 않는다. 해당 입력 재시도는 자동 테스트로 검증하였다.
+
+### 9.3 자동 테스트 (전체 25개)
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+```text
+----------------------------------------------------------------------
+Ran 25 tests in 25.919s
+
+OK
+```
+
+- 성공 25건 / 실패 0건 / 오류 0건이다. 상세 출력은 [windows-test-results.txt](windows-test-results.txt)에 보존하였다.
+- test_23은 잘못된 날짜·타입·카테고리·금액의 해당 항목만 재입력하는 동작을 검증하였다.
+- test_24는 숫자 1·2와 기존 영문·한글 타입 입력 호환을 검증하였다.
+- test_25는 EOF·Ctrl+C 취소 시 원본 보존과 선택 항목을 검증하였다. 종료 코드 130은 의도적인 취소 동작이며 테스트 결과는 ok이다.
+- 기존 test_01~test_22도 모두 통과하였다.
+
+| 환경 | 성공 / 전체 | 실패·오류 | 실행 시간 |
+|---|---:|---:|---:|
+| Linux / Python 3.12.16 (기존 개발 검증) | 25 / 25 | 0 | 12.761초 |
+| Windows 작성자 PC (이번 실제 검증) | 25 / 25 | 0 | 25.919초 |
+
+### 9.4 개선 소스 동기화 확인
+
+작성자가 제공한 실제 출력(문서 보완 전 기준)은 다음과 같다.
+
+```text
+PS C:\Users\kang\01month\2-1> git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+PS C:\Users\kang\01month\2-1> git log -1 --oneline
+087bdca (HEAD -> main, origin/main, origin/HEAD) Improve interactive input validation and usability
+```
+
+개선 소스의 로컬 Git과 원격 추적 브랜치가 일치하며 GitHub main도 비교 결과 identical(앞섬 0, 뒤처짐 0)이었음을 확인하였다. 이번에는 최신 검증 기록만 추가하고 프로그램 소스와 테스트 코드를 변경하지 않는다.
